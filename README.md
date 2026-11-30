@@ -321,6 +321,7 @@ Ship runs neither until you pick the option. Triaging review comments changes th
 The other skills stay on your machine:
 - **setup** runs `claude plugin list --json` and `claude plugin details turbocharge`, and reads `~/.claude/agents/` and `~/.claude/rules/common/` to find overlaps. It changes those files only after you agree, and shows the diff before it writes your CLAUDE.md.
 - **wrap** writes `.claude/turbocharge-session.json` in the project and adds notes under `~/.claude/projects/<project>/memory/`. It moves finished plans from `docs/plans/` to `docs/plans/archive/` (`git mv` where git tracks them, committed by pathspec, asking first on the default branch), and reruns atlas only when `git diff` shows files changed since the commit `ATLAS.md` maps.
+- **story** runs `git rev-parse --is-inside-work-tree` to see where it is. Inside a git repository it writes `docs/plans/<date>-<feature>-stories.md` and commits it where git tracks that folder, asking first on the default branch. Anywhere else, claude.ai Chat included, it writes no file and puts the stories in its reply. It never runs `git init`.
 - **atlas** writes `ATLAS.md` and runs `git grep`, `git rev-parse` and `git diff` to count symbols and check what it cites. **build** and its builders commit to your local branch.
 <!-- repo-only -->
 In repo installs wrap writes the snapshot through `skills/wrap/write-snapshot.sh`, which refuses a field that looks like a secret.
