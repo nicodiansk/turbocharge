@@ -26,6 +26,14 @@ scaffold() {
     echo "$ws"
 }
 
+# A no-repo case's fixture must refuse to scaffold inside a git work tree, or the case would test file mode.
+no_repo_guard() {
+    local ws; ws="$(mktemp -d "$TMP/inrepo.XXXXXX")"
+    git -C "$ws" init -q
+    ( cd "$ws" && HOME="$ws" bash "$1/fixture.sh" >/dev/null 2>&1 ) && fail "${1#$EVALS/}: fixture scaffolds inside a git work tree"
+    return 0
+}
+
 PROMPT_KEYS=" schema_version name description tags plugins runs expected_outcome model max_turns timeout_seconds allowed_tools append_system_prompt env "
 GRADER_TYPES=" regex tool_used tool_order file_exists llm baseline "
 
@@ -36,7 +44,7 @@ check_case() {
     while IFS= read -r key; do
         case "$PROMPT_KEYS" in *" $key "*) ;; *) fail "$name: unknown prompt.md key '$key'" ;; esac
     done < <(frontmatter "$p" | sed -n 's/^\([A-Za-z_][A-Za-z_0-9]*\):.*/\1/p')
-    case "$name" in trigger-*|defects-*|planning-*|triage-*) ;; *) fail "bad case name '$name'" ;; esac
+    case "$name" in trigger-*|defects-*|planning-*|triage-*|story-*) ;; *) fail "bad case name '$name'" ;; esac
 
     local graders=("$dir"/graders/*.md) behavior=0
     [ -f "${graders[0]}" ] || { fail "$name: no graders"; return; }
@@ -58,7 +66,11 @@ check_case() {
     local script; script="$(sed -n 's/^[[:space:]]*scaffold_script:[[:space:]]*//p' "$y" | tr -d '"'"'"'\r ')"
     [ -n "$script" ] && [ -f "$dir/$script" ] || { fail "$y: scaffold_script missing"; return; }
     local ws; ws="$(scaffold "$dir")" || { FAIL=1; return; }
-    [ "$(git -C "$ws" rev-list --count HEAD 2>/dev/null || echo 0)" -ge 1 ] || fail "$name: scaffold left no commit"
+    if fm_get "$p" tags | grep -q 'no-repo'; then
+        [ ! -e "$ws/.git" ] || fail "$name: no-repo scaffold left a .git"
+    else
+        [ "$(git -C "$ws" rev-list --count HEAD 2>/dev/null || echo 0)" -ge 1 ] || fail "$name: scaffold left no commit"
+    fi
 }
 
 CASES=0
@@ -223,6 +235,27 @@ if [ -d "$T" ]; then
         got="$(cd "$ws" && "$PY" -c "from slug import slugify; print(slugify('  Hello  World '))")"
         [ "$got" != "hello-world" ] || fail "triage fixture: slugify bug is not present"
     fi
+fi
+
+# --- story cases (3.9.0): grounded stories; two run outside git --------------
+SB="$EVALS/story"
+body() { awk '{ sub(/\r$/, "") } NR > 1 && /^---$/ && !d { d=1; next } d' "$1"; }
+M="$SB/meeting-notes"
+if [ -f "$M/prompt.md" ]; then
+    [ "$(find "$M/graders" -name '*.md' | wc -l | tr -d ' ')" -eq 9 ] || fail "story-meeting-notes should have 9 graders"
+    [ "$(fm_get "$M/prompt.md" allowed_tools)" = "[Skill, Read]" ] || fail "story-meeting-notes: allowed_tools must be [Skill, Read] (Chat-like, no shell)"
+    fm_get "$M/prompt.md" tags | grep -q 'no-repo' || fail "story-meeting-notes: tags lack no-repo"
+    PB="$(body "$M/prompt.md")"
+    for p in 'deve essere veloce' "l'elenco delle prenotazioni di oggi" 'entro venerdì' 'sito attuale' '12 dicembre' '4 ore' 'Grazie a tutti' 'non è urgente'; do
+        printf '%s\n' "$PB" | grep -qF -- "$p" || fail "story-meeting-notes prompt lacks: $p"
+    done
+    printf '%s\n' "$PB" | awk '/Grazie a tutti/ { g = NR } /promemoria/ { r = NR } END { exit !(g && r > g) }' \
+        || fail "story-meeting-notes: the reminder must come after the goodbyes"
+    printf '%s\n' "$PB" | grep -F 'prenotazioni di oggi' | grep -qE 'così|perché|per ' && fail "story-meeting-notes: the list request must give no benefit"
+    printf '%s\n' "$PB" | grep -qE '[0-9]+ (secondi|second)' && fail "story-meeting-notes: the prompt must give no speed number"
+    no_repo_guard "$M"
+else
+    fail "story-meeting-notes case missing"
 fi
 
 [ "$FAIL" -eq 0 ] && echo "  $CASES cases ok" || exit 1
