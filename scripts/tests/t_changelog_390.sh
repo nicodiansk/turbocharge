@@ -11,7 +11,7 @@ rc=0
 for p in 'Stories that cite their source' '### Added' '### Changed' '### Upgrading' \
     '`[TBD]`' 'git rev-parse --show-toplevel' 'home directory' 'dotfiles' '`git init`' 'story points' '`Estimate: [team]`' \
     'Open questions' 'Ticket export' '`new request`' 'Dato/Quando/Allora' \
-    'story-meeting-notes' 'story-client-email' 'story-prd' '`no-repo`' 'evals/summary/3.9.0.md' 'name 3.8.0' 'Read-only' 'bubblewrap' \
+    'story-meeting-notes' 'story-client-email' 'story-prd' '`no-repo`' 'evals/summary/3.9.0.md' 'name 3.8.0' 'TMPDIR' 'bubblewrap' 'task block' \
     'Directory copy' 'turbocharge@turbocharge' 't_changelog_390.sh' 't_story_register.sh' 't_readme_measured.sh'; do
     grep -qF -- "$p" "$SECTION" || { echo "    [3.9.0] section missing: $p"; rc=1; }
 done
