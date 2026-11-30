@@ -27,10 +27,14 @@ scaffold() {
 }
 
 # A no-repo case's fixture must refuse to scaffold inside a git work tree, or the case would test file mode.
+# `claude plugin eval` puts an empty git repo at the sandbox HOME, above the workspace (Claude Code 2.1.332), so a
+# repo whose top level is HOME must not count: story treats it as no repo too (a dotfiles repo isn't the project).
 no_repo_guard() {
-    local ws; ws="$(mktemp -d "$TMP/inrepo.XXXXXX")"
+    local ws h; ws="$(mktemp -d "$TMP/inrepo.XXXXXX")"; h="$(mktemp -d "$TMP/home.XXXXXX")"
     git -C "$ws" init -q
-    ( cd "$ws" && HOME="$ws" bash "$1/fixture.sh" >/dev/null 2>&1 ) && fail "${1#$EVALS/}: fixture scaffolds inside a git work tree"
+    ( cd "$ws" && HOME="$h" bash "$1/fixture.sh" >/dev/null 2>&1 ) && fail "${1#$EVALS/}: fixture scaffolds inside a git work tree"
+    h="$(mktemp -d "$TMP/homerepo.XXXXXX")"; git -C "$h" init -q; mkdir "$h/cwd"
+    ( cd "$h/cwd" && HOME="$h" bash "$1/fixture.sh" >/dev/null 2>&1 ) || fail "${1#$EVALS/}: fixture refuses a workspace under a HOME repo (the eval sandbox)"
     return 0
 }
 

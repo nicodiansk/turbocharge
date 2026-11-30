@@ -18,9 +18,9 @@ Every story still gets testable acceptance criteria before implementation starts
 
 ## Step 1: Where It Runs
 
-Run `git rev-parse --is-inside-work-tree` in the working directory.
-- It prints `true` → **file mode**: save the document and commit it (Save or Reply, below).
-- Anything else → **reply mode**: there is no shell (claude.ai Chat), the folder is outside git, or the command fails. The whole document goes in your reply; write no file and commit nothing.
+Run `git rev-parse --show-toplevel` in the working directory.
+- It prints a folder that isn't your home directory → **file mode**: save the document and commit it (Save or Reply, below).
+- Anything else → **reply mode**: there is no shell (claude.ai Chat), the folder is outside git, the command fails, or the repository's top level is the home directory itself (a dotfiles repository isn't the project). The whole document goes in your reply; write no file and commit nothing.
 
 Never run `git init`: the user asked for stories, not a repository.
 

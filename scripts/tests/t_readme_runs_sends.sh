@@ -10,7 +10,7 @@ S="$(awk '/^## What the skills run and send/{f=1; next} f && /^## /{exit} f' "$F
 for p in '`git pull`' '`git push`' '`gh pr create`' 'Option 1' 'Option 2' 'never pushes' '`claude plugin list --json`' \
     '`claude plugin details turbocharge`' '`~/.claude/agents/`' '`~/.claude/rules/common/`' '`.claude/turbocharge-session.json`' \
     '`~/.claude/projects/<project>/memory/`' '`git grep`' 'docs/plans/archive/' 'Nothing else' \
-    '**story** runs `git rev-parse --is-inside-work-tree`' 'writes no file' 'never runs `git init`'; do
+    '**story** runs `git rev-parse --show-toplevel`' 'your home directory' 'writes no file' 'never runs `git init`'; do
     printf '%s' "$S" | grep -qF -- "$p" || { echo "    the section doesn't say: $p"; rc=1; }
 done
 # What the section claims ship runs, ship runs.

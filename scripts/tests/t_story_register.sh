@@ -16,7 +16,7 @@ for p in 'Story Points' '## Sizing Guide' '>5 points' '[1/2/3/5/8]' '[Measurable
 # Iron Law: every story has a source and nothing is added, with the reason.
 for p in 'says where it comes from' 'reads as agreed' '`[TBD]` plus an open question'; do has "$p"; done
 # Where it runs: file mode only inside a git work tree; never git init.
-for p in 'git rev-parse --is-inside-work-tree' '**file mode**' '**reply mode**' 'the command fails' 'Never run `git init`'; do has "$p"; done
+for p in 'git rev-parse --show-toplevel' 'isn'"'"'t your home directory' 'a dotfiles repository' '**file mode**' '**reply mode**' 'the command fails' 'Never run `git init`'; do has "$p"; done
 # Language follows the input; [TBD] is the one fixed token.
 for p in 'mixes languages' 'Dato/Quando/Allora' 'Domande aperte' 'Export ticket' 'nuova richiesta' '`[TBD]` stays as is'; do has "$p"; done
 # Sort the input: requirement, task, new request, context.
