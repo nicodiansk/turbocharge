@@ -183,9 +183,14 @@ Source: [the story's source, quote included] · Depends on: [...]
 - [ ] [Criterion 1, `[TBD]` kept]
 - [ ] [Criterion 2]
 **Labels:** story, needs answer
+
+### Task N: [What to do]
+**Description:** [The task, in the input's words.] Who: [the person, when the input names one].
+Source: [the task's source, quote included]
+**Labels:** task
 ```
 
-Each block carries its story's Source in full, quote included: a ticket in the tracker is read without the stories document.
+The Description sentence follows the output language like every keyword (Italian: Come [ruolo], voglio [capacità], così che [beneficio]). Each block carries its story's Source in full, quote included: a ticket in the tracker is read without the stories document.
 
 Labels: `story` or `task`; `new request` when Step 3 marked it; `needs answer` when the block holds a `[TBD]`. Write them in the output language (Italian: storia, attività, nuova richiesta, da chiarire). No tracker field, no MCP, no API: the user, or another skill, carries the blocks to the tracker.
 
@@ -216,7 +221,7 @@ Labels: `story` or `task`; `new request` when Step 3 marked it; `needs answer` w
 | "The request after the goodbyes fits in story 2" | It's a new request — its own story, marked |
 | "Reasonable Success Metrics" | Only the input's metrics, with source — else `[TBD]` |
 | "English is the standard" | The input's language decides |
-| "Save the file anyway" / "git init" | Outside a git work tree the reply is the deliverable |
+| "Save the file anyway" / "git init" | Outside a project repository the reply is the deliverable |
 | "The source is obvious" | Cite it — a line, a section or a quote |
 
 ## After Stories Are Complete

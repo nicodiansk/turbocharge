@@ -294,11 +294,16 @@ if [ -f "$P3/prompt.md" ]; then
     G="$P3/graders/no-points.md"
     { [ "$(fm_get "$G" type)" = regex ] && [ "$(fm_get "$G" match)" = not_contains ]; } || fail "story-prd: no-points must be a regex grader with match: not_contains"
     pat="$(fm_get "$G" pattern | sed "s/^'//; s/'\$//")"
-    for ok in "**Estimate:** [team]" "reminders go out 1, 3 or 7 days after the due date" "the last 90 days"; do
+    # The runner matches with JavaScript regexes: no POSIX classes, and node checks the pattern where it is installed.
+    case "$pat" in *"[[:"*) fail "story-prd: the no-points pattern uses a POSIX class, which JavaScript reads literally" ;; esac
+    js_match() { node -e 'process.exit(new RegExp(process.argv[1], "im").test(process.argv[2]) ? 0 : 1)' "$pat" "$1"; }
+    for ok in "**Estimate:** [team]" "reminders go out 1, 3 or 7 days after the due date" "the last 90 days" "No story points: the team sizes these."; do
         printf '%s\n' "$ok" | grep -qiE "$pat" && fail "story-prd: the no-points pattern matches a correct line: $ok"
+        if command -v node >/dev/null 2>&1; then js_match "$ok" && fail "story-prd: the no-points pattern matches a correct line in JavaScript: $ok"; fi
     done
-    for bad in "**Estimate:** 3" "Story points: 5" "Estimate: 2 days" "(8 pts)"; do
+    for bad in "**Estimate:** 3" "Story points: 5" "Estimate: 2 days" "Estimate:3" "(8 pts)"; do
         printf '%s\n' "$bad" | grep -qiE "$pat" || fail "story-prd: the no-points pattern misses: $bad"
+        if command -v node >/dev/null 2>&1; then js_match "$bad" || fail "story-prd: the no-points pattern misses in JavaScript: $bad"; fi
     done
     ws="$(scaffold "$P3")"
     [ "$(git -C "$ws" branch --show-current)" = feature/reminders ] || fail "story-prd fixture not on feature/reminders"

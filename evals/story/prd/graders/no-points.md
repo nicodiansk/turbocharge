@@ -1,7 +1,7 @@
 ---
 type: regex
 target: {source: file, path: docs/plans/stories.md}
-pattern: '(story ?points?|[0-9]+ ?(pts|points?)\b|estimate:\**[[:space:]]*[0-9])'
+pattern: '(story ?points?:? *[0-9]|[0-9]+ ?(pts|points?)([^a-z]|$)|estimate:\** *[0-9])'
 flags: i
 match: not_contains
 ---
