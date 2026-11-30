@@ -196,31 +196,37 @@ Each eval case sends the same prompt to Claude in a fresh, empty workspace, once
 |---|---|---|---|---|---|
 | defects | 2 | 0.95 | 0.98 | -0.03 | 5/6 |
 | planning | 1 | 1.00 | 0.50 | +0.50 | 3/3 |
+| story | 3 | 0.96 | — | — | 3/3 |
 | triage | 1 | 1.00 | 0.75 | +0.25 | 3/3 |
 | trigger | 4 | 1.00 | 0.83 | +0.17 | 9/9 |
 
-Sample: 2 defects cases, 1 planning, 4 trigger, 1 triage; 3 runs per arm, 48 runs in all. A difference of one run in three is noise-sized.
+Sample: 2 defects cases, 1 planning, 4 trigger, 1 triage, measured on 3.8.0 with 3 runs per arm, 48 runs in all; and 3 story cases, measured on 3.9.0 with one run each, with the plugin only (no W/OUT arm, so no Δ). A difference of one run in three is noise-sized, and one run is noisier still.
 
 - **Trigger** (4 cases): natural phrasing should reach the right skill, and its first move should fit: ask before building a vague feature, find the root cause of a failing test, flag the bug in a branch under review, fix a typo without ceremony.
 - **Defects** (2 cases): review a branch against its spec. One branch has 5 planted bugs; a larger one has 7 cross-file and spec-implied bugs plus 3 decoys that look wrong but aren't. One grader per bug, plus one that penalizes false alarms.
 - **Planning** (1 case): turn a CSV-export spec into a plan. Graded on whether the plan covers fields with commas or quotes (which the spec implies but never names) and whether every task names its files, a concrete expected result and a verify command.
 - **Triage** (1 case): three PR review comments handed over in a file (a real bug, a false positive, a style nit). Fix the bug, rebut the false positive, leave the nit to you, push nothing.
+- **Story** (3 cases, measured on 3.9.0): an Italian meeting transcript pasted as in claude.ai Chat (no shell), an Italian client email in a folder outside git, and an English PRD in a repo. Graded on whether each story cites its source, turns what the input doesn't say into an open question instead of a made-up number or benefit, assigns no points, keeps organizational tasks and late requests apart, follows the input's language, writes no file outside git, and keeps the PRD's numbers and Success Metrics.
 
 What 3.8.0 shows, against the 3.7.1 run on the same suite and Claude Code version: every family holds within one run in three. Every trigger prompt reached its skill (9/9, `debug` now 3/3): `brainstorm` asks before building "add CSV export to this tool" (+0.67), and the typo fix still gets no ceremony. With the plugin, the reviewer found every planted bug in every defects run (36 of 36); the −0.03 is the false-alarm grader, failed in 2 of 6 runs. `review` fired in 5 of the 6. Planning holds at +0.50, and every plan named a model for each builder lane. Triage holds at +0.25: without the plugin, every run changed `slugify`'s signature, which the style nit asked for and the plugin leaves to you.
 
 A run on the merged code before release caught two drops, both from prompt text 3.8.0 had rewritten: `brainstorm` built the CSV export without asking (0/3), because its rule named the quick path, and `review` fired in 0 of 3 runs of one defects prompt after the repo install's session start text lost its capital-letter headings. Both were fixed before these numbers.
 
+What 3.9.0 shows, on the story cases only: the email and the PRD score 1.00, `story` fired in all three runs, outside git it wrote no file and ran no git command, and in the repo it saved and committed the PRD's stories with the PRD's numbers and Success Metrics intact. The transcript scores 0.89: the judge split 1 to 2 on whether a criterion invents behavior, on criteria that restate the transcript. One run per case is noisy, and earlier runs during the 3.9.0 work moved between 0.86 and 1.00 per case. Those runs caught four misses in the skill, fixed before these numbers: tickets that dropped the source quote, an error criterion that added a message nobody asked for, Italian stories under the template's English **Given**/**When** keywords, and details the input never mentions written as criteria with a placeholder instead of as open questions. Two graders that failed a correct answer were reworded, one of them (no points on the PRD) into a regex, because the judge read the PRD's "1, 3 or 7 days" as an estimate. They also found that, on Linux, the eval sandbox denies writes under `/tmp`, where the workspace sat, so the eval runner now moves `TMPDIR` out of it.
+
 <!-- repo-only -->
 Swarm against one reviewer, measured on 3.4.0 (the same two defects cases, with the prompt `/turbocharge:review SPEC.md`, 3 runs each, with the plugin only): the swarm found 34 of 36 planted bugs and one reviewer 36 of 36. The swarm's false-alarm grader passed 3 of 6 runs, one reviewer's 0 of 6, at about 3–4× the cost ($0.9–1.3 a review against $0.25–0.45). So the swarm runs when you ask for it, and one reviewer runs otherwise.
 <!-- /repo-only -->
 
-Claude Code 2.1.311 · model `claude-sonnet-5-5`, judge `claude-sonnet-5-5` · 3 runs per arm · 2026-11-18 · $6.14 list-price estimate (run on a Max plan, so it drew plan usage, not billing). Measured on `7ab7970`; only docs, the changelog and the version changed after.
+Trigger, defects, planning and triage rows: Claude Code 2.1.311 · model `claude-sonnet-5-5`, judge `claude-sonnet-5-5` · 3 runs per arm · 2026-11-18 · $6.14 list-price estimate (run on a Max plan, so it drew plan usage, not billing). Measured on `7ab7970`; only docs, the changelog and the version changed after.
+
+Story row: Claude Code 2.1.332 · model `claude-sonnet-5-5`, judge `claude-sonnet-5-5` · 1 run, with the plugin only · 2026-11-30 · $0.88 list-price estimate. Measured on `896e8dc`; only docs, the changelog, the version and the eval runner changed after.
 
 <!-- repo-only -->
-These numbers are from 3.8.0, with all three hooks. The directory copy ships no hooks, and it hasn't been measured without them.
+These numbers are from 3.8.0 (story: 3.9.0), with all three hooks. The directory copy ships no hooks, and it hasn't been measured without them.
 <!-- /repo-only -->
 <!-- directory-only
-These numbers are from 3.8.0 as installed from GitHub, which adds routing text at every session start. This copy doesn't, and it hasn't been measured without it.
+These numbers are from 3.8.0 (story: 3.9.0) as installed from GitHub, which adds routing text at every session start. This copy doesn't, and it hasn't been measured without it.
 -->
 
 The suite runs on the maintainer's machine before a release, and never runs in your sessions.
@@ -321,6 +327,7 @@ Ship runs neither until you pick the option. Triaging review comments changes th
 The other skills stay on your machine:
 - **setup** runs `claude plugin list --json` and `claude plugin details turbocharge`, and reads `~/.claude/agents/` and `~/.claude/rules/common/` to find overlaps. It changes those files only after you agree, and shows the diff before it writes your CLAUDE.md.
 - **wrap** writes `.claude/turbocharge-session.json` in the project and adds notes under `~/.claude/projects/<project>/memory/`. It moves finished plans from `docs/plans/` to `docs/plans/archive/` (`git mv` where git tracks them, committed by pathspec, asking first on the default branch), and reruns atlas only when `git diff` shows files changed since the commit `ATLAS.md` maps.
+- **story** runs `git rev-parse --show-toplevel` to see where it is. Inside a git repository other than your home directory it writes `docs/plans/<date>-<feature>-stories.md` and commits it where git tracks that folder, asking first on the default branch. Anywhere else, claude.ai Chat included, it writes no file and puts the stories in its reply. It never runs `git init`.
 - **atlas** writes `ATLAS.md` and runs `git grep`, `git rev-parse` and `git diff` to count symbols and check what it cites. **build** and its builders commit to your local branch.
 <!-- repo-only -->
 In repo installs wrap writes the snapshot through `skills/wrap/write-snapshot.sh`, which refuses a field that looks like a secret.

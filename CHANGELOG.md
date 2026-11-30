@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.9.0] - 2026-11-30
+
+Stories that cite their source. `/turbocharge:story` is also used in claude.ai Chat, on meeting notes, transcripts and client emails, by people who don't write code. Every story now says where it comes from, what the input leaves open becomes `[TBD]` and an open question instead of a guess, story points and invented Success Metrics are gone, and the stories come back in the input's language.
+
+### Added
+- **story, reply mode:** the skill first runs `git rev-parse --show-toplevel`. Inside a git repository other than the home directory it saves `docs/plans/YYYY-MM-DD-<feature>-stories.md` and commits it as before. Anywhere else (claude.ai Chat, a folder outside git, a dotfiles repository at the home directory) it writes no file and puts the whole document in its reply. It never runs `git init`.
+- **story, sorting the input:** each item is a requirement (a story), an organizational task (the Tasks list: send a file, ask for access, set a date), a new request (its own story, marked `new request`, with the speaker's priority quoted) or context. A request raised after the goodbyes, or flagged as extra or not urgent, is never merged into another story or dropped.
+- **story, sources:** every story, task and Success Metric cites a file line, a PRD section, a transcript quote with its timestamp and speaker, or an email quote with its sender.
+- **story, Open questions and Ticket export:** numbered questions, each tied to a story and criterion and naming who can answer; then one block per story and task with its description, its source with the quote, dependencies, a checklist of criteria (`[TBD]` kept) and suggested labels (`story`/`task`, `new request`, `needs answer`). No tracker field and no API: you, or another skill, carry the blocks to the tracker.
+- **Evals, story family:** `story-meeting-notes` (an Italian transcript, run like claude.ai Chat: no shell), `story-client-email` (an Italian client email in a folder outside git) and `story-prd` (an English PRD in a repo). `t_eval_cases.sh` learns the family and a `no-repo` tag: such a scaffold must leave no `.git`, and its fixture refuses a project repository but accepts the empty repository `claude plugin eval` keeps at the sandbox HOME.
+- **story, Ticket export:** a task block (description, who, source) next to the story blocks, and the Description sentence follows the output language.
+- **eval.sh:** moves a `TMPDIR` under `/tmp` to `~/.cache/tc-eval-tmp`. `claude plugin eval` puts each workspace under `TMPDIR`, and its sandbox denies writes under `/tmp`, so on Linux a case that wrote through the shell hit a read-only workspace. On Linux the sandbox also needs `bubblewrap` and `socat` (`.claude/CLAUDE.md` Testing Locally). Dev only.
+- New test `t_changelog_390.sh`; `t_story_register.sh` pins the new rules.
+
+### Changed
+- **story, nothing invented:** a role or benefit the input doesn't state is `[TBD]` plus a question; a vague word (fast, simple, secure…) gets a criterion with a `[TBD]` threshold, never a made-up number; a number the input gives is kept exactly; error states and edge cases are the ones the input names, and a criterion for one says what happens, not how the user is told; a `[TBD]` sits in a criterion only for a vague threshold, and a detail the input never mentions is an open question. Success Metrics, Out of Scope and Risks hold only what the input gives.
+- **story, size, not points:** no story points. Each story ends with `Estimate: [team]`, or the input's estimate with its source. A story that looks large gets a proposed split, and a team estimate above 5 means split.
+- **story, language:** the stories follow the input's language, labels and the templates' keywords included (in Italian: Come/Voglio/Così che, Dato/Quando/Allora, Fonte, Dipende da, Domande aperte, Export ticket, nuova richiesta, Stima). `[TBD]` is the same in every language.
+- **story, dependencies:** `Depends on: Story N — <why>`. Independent holds when the dependency is declared and the story still delivers value once that one lands.
+- **story, description:** names meeting notes, transcripts and client emails, so a request phrased that way reaches the skill.
+- **README:** "What the skills run and send" says what story runs and where it writes. `t_readme_measured.sh` checks each family's README row against the newest summary that has that family, and learns `story`.
+
+### Directory copy and repo installs
+- **Directory copy:** gets the skill and README changes: no shipped hook, script or frontmatter key changed. It isn't sent to the directory yet: `release` still holds 3.7.0.
+- Repo installs (`turbocharge@turbocharge`) get all of it.
+- Evals: only the new story cases ran, one run each with the plugin only, no baseline arm (`evals/summary/3.9.0.md`, README **Measured**): story 0.96, the email and the PRD 1.00, the transcript 0.89 (a 1-to-2 judge split on one grader), and `story` fired in 3 of 3 runs. Earlier runs during the work caught four skill misses and two graders that misread a correct answer, all fixed before these numbers. The other families weren't rerun, and their README rows still name 3.8.0.
+
+### Upgrading
+After updating, run `/reload-plugins` or restart Claude Code. Stories written before 3.9 keep their story points; new ones end with `Estimate: [team]`.
+
 ## [3.8.0] - 2026-11-18
 
 A guard on risky git commands, a map that knows which commit it describes, a model per build lane, and prompts that give reasons instead of shouting. git-guard refuses bulk staging, skipped git hooks and a recursive delete through a symlink. ATLAS.md records the commit it maps, so staleness comes from `git diff`, not a hash. The plan picks Sonnet or Opus per lane. The prompts state each rule once with its reason, stop pointing at tools a session may not have, and stop assuming an `@` path in a dispatch prompt attaches the file.

@@ -26,6 +26,18 @@ scaffold() {
     echo "$ws"
 }
 
+# A no-repo case's fixture must refuse to scaffold inside a git work tree, or the case would test file mode.
+# `claude plugin eval` puts an empty git repo at the sandbox HOME, above the workspace (Claude Code 2.1.332), so a
+# repo whose top level is HOME must not count: story treats it as no repo too (a dotfiles repo isn't the project).
+no_repo_guard() {
+    local ws h; ws="$(mktemp -d "$TMP/inrepo.XXXXXX")"; h="$(mktemp -d "$TMP/home.XXXXXX")"
+    git -C "$ws" init -q
+    ( cd "$ws" && HOME="$h" bash "$1/fixture.sh" >/dev/null 2>&1 ) && fail "${1#$EVALS/}: fixture scaffolds inside a git work tree"
+    h="$(mktemp -d "$TMP/homerepo.XXXXXX")"; git -C "$h" init -q; mkdir "$h/cwd"
+    ( cd "$h/cwd" && HOME="$h" bash "$1/fixture.sh" >/dev/null 2>&1 ) || fail "${1#$EVALS/}: fixture refuses a workspace under a HOME repo (the eval sandbox)"
+    return 0
+}
+
 PROMPT_KEYS=" schema_version name description tags plugins runs expected_outcome model max_turns timeout_seconds allowed_tools append_system_prompt env "
 GRADER_TYPES=" regex tool_used tool_order file_exists llm baseline "
 
@@ -36,7 +48,7 @@ check_case() {
     while IFS= read -r key; do
         case "$PROMPT_KEYS" in *" $key "*) ;; *) fail "$name: unknown prompt.md key '$key'" ;; esac
     done < <(frontmatter "$p" | sed -n 's/^\([A-Za-z_][A-Za-z_0-9]*\):.*/\1/p')
-    case "$name" in trigger-*|defects-*|planning-*|triage-*) ;; *) fail "bad case name '$name'" ;; esac
+    case "$name" in trigger-*|defects-*|planning-*|triage-*|story-*) ;; *) fail "bad case name '$name'" ;; esac
 
     local graders=("$dir"/graders/*.md) behavior=0
     [ -f "${graders[0]}" ] || { fail "$name: no graders"; return; }
@@ -58,7 +70,11 @@ check_case() {
     local script; script="$(sed -n 's/^[[:space:]]*scaffold_script:[[:space:]]*//p' "$y" | tr -d '"'"'"'\r ')"
     [ -n "$script" ] && [ -f "$dir/$script" ] || { fail "$y: scaffold_script missing"; return; }
     local ws; ws="$(scaffold "$dir")" || { FAIL=1; return; }
-    [ "$(git -C "$ws" rev-list --count HEAD 2>/dev/null || echo 0)" -ge 1 ] || fail "$name: scaffold left no commit"
+    if fm_get "$p" tags | grep -q 'no-repo'; then
+        [ ! -e "$ws/.git" ] || fail "$name: no-repo scaffold left a .git"
+    else
+        [ "$(git -C "$ws" rev-list --count HEAD 2>/dev/null || echo 0)" -ge 1 ] || fail "$name: scaffold left no commit"
+    fi
 }
 
 CASES=0
@@ -224,5 +240,79 @@ if [ -d "$T" ]; then
         [ "$got" != "hello-world" ] || fail "triage fixture: slugify bug is not present"
     fi
 fi
+
+# --- story cases (3.9.0): grounded stories; two run outside git --------------
+SB="$EVALS/story"
+body() { awk '{ sub(/\r$/, "") } NR > 1 && /^---$/ && !d { d=1; next } d' "$1"; }
+M="$SB/meeting-notes"
+if [ -f "$M/prompt.md" ]; then
+    [ "$(find "$M/graders" -name '*.md' | wc -l | tr -d ' ')" -eq 9 ] || fail "story-meeting-notes should have 9 graders"
+    [ "$(fm_get "$M/prompt.md" allowed_tools)" = "[Skill, Read]" ] || fail "story-meeting-notes: allowed_tools must be [Skill, Read] (Chat-like, no shell)"
+    fm_get "$M/prompt.md" tags | grep -q 'no-repo' || fail "story-meeting-notes: tags lack no-repo"
+    PB="$(body "$M/prompt.md")"
+    for p in 'deve essere veloce' "l'elenco delle prenotazioni di oggi" 'entro venerdì' 'sito attuale' '12 dicembre' '4 ore' 'Grazie a tutti' 'non è urgente'; do
+        printf '%s\n' "$PB" | grep -qF -- "$p" || fail "story-meeting-notes prompt lacks: $p"
+    done
+    printf '%s\n' "$PB" | awk '/Grazie a tutti/ { g = NR } /promemoria/ { r = NR } END { exit !(g && r > g) }' \
+        || fail "story-meeting-notes: the reminder must come after the goodbyes"
+    printf '%s\n' "$PB" | grep -F 'prenotazioni di oggi' | grep -qE 'così|perché|per ' && fail "story-meeting-notes: the list request must give no benefit"
+    printf '%s\n' "$PB" | grep -qE '[0-9]+ (secondi|second)' && fail "story-meeting-notes: the prompt must give no speed number"
+    no_repo_guard "$M"
+else
+    fail "story-meeting-notes case missing"
+fi
+E="$SB/client-email"
+if [ -f "$E/prompt.md" ]; then
+    [ "$(find "$E/graders" -name '*.md' | wc -l | tr -d ' ')" -eq 7 ] || fail "story-client-email should have 7 graders"
+    fm_get "$E/prompt.md" tags | grep -q 'no-repo' || fail "story-client-email: tags lack no-repo"
+    for t in Bash Write Edit; do
+        fm_get "$E/prompt.md" allowed_tools | grep -qw "$t" || fail "story-client-email: allowed_tools lacks $t"
+    done
+    G="$E/graders/no-file.md"
+    { [ "$(fm_get "$G" type)" = regex ] && [ "$(fm_get "$G" target)" = files ] && [ "$(fm_get "$G" match)" = not_contains ]; } \
+        || fail "story-client-email: no-file must be a regex grader on files with match: not_contains"
+    pat="$(fm_get "$G" pattern | sed "s/^'//; s/'\$//")"
+    printf '%s\n' email-rossi.eml | grep -qiE "$pat" && fail "story-client-email: the no-file pattern matches the fixture's email"
+    printf '%s\n' docs/stories.md | grep -qiE "$pat" || fail "story-client-email: the no-file pattern misses a .md file"
+    G="$E/graders/no-git.md"
+    { [ "$(fm_get "$G" type)" = tool_used ] && [ "$(fm_get "$G" tool)" = Bash ] && [ "$(fm_get "$G" max)" = 0 ]; } \
+        || fail "story-client-email: no-git must be a tool_used grader on Bash with max: 0"
+    ws="$(scaffold "$E")"
+    [ -f "$ws/email-rossi.eml" ] || fail "story-client-email fixture lacks email-rossi.eml"
+    for p in 'Franca Rossi' '48 ore' 'semplice' 'non urgente' 'pagare online'; do
+        grep -qF -- "$p" "$ws/email-rossi.eml" || fail "story-client-email email lacks: $p"
+    done
+    no_repo_guard "$E"
+else
+    fail "story-client-email case missing"
+fi
+P3="$SB/prd"
+if [ -f "$P3/prompt.md" ]; then
+    [ "$(find "$P3/graders" -name '*.md' | wc -l | tr -d ' ')" -eq 7 ] || fail "story-prd should have 7 graders"
+    grep -qF 'docs/plans/stories.md' "$P3/prompt.md" || fail "story-prd prompt must name docs/plans/stories.md"
+    [ "$(fm_get "$P3/graders/ticket-export.md" arm)" = with-only ] || fail "story-prd: ticket-export must be arm: with-only"
+    G="$P3/graders/no-points.md"
+    { [ "$(fm_get "$G" type)" = regex ] && [ "$(fm_get "$G" match)" = not_contains ]; } || fail "story-prd: no-points must be a regex grader with match: not_contains"
+    pat="$(fm_get "$G" pattern | sed "s/^'//; s/'\$//")"
+    # The runner matches with JavaScript regexes: no POSIX classes, and node checks the pattern where it is installed.
+    case "$pat" in *"[[:"*) fail "story-prd: the no-points pattern uses a POSIX class, which JavaScript reads literally" ;; esac
+    js_match() { node -e 'process.exit(new RegExp(process.argv[1], "im").test(process.argv[2]) ? 0 : 1)' "$pat" "$1"; }
+    for ok in "**Estimate:** [team]" "reminders go out 1, 3 or 7 days after the due date" "the last 90 days" "No story points: the team sizes these."; do
+        printf '%s\n' "$ok" | grep -qiE "$pat" && fail "story-prd: the no-points pattern matches a correct line: $ok"
+        if command -v node >/dev/null 2>&1; then js_match "$ok" && fail "story-prd: the no-points pattern matches a correct line in JavaScript: $ok"; fi
+    done
+    for bad in "**Estimate:** 3" "Story points: 5" "Estimate: 2 days" "Estimate:3" "(8 pts)"; do
+        printf '%s\n' "$bad" | grep -qiE "$pat" || fail "story-prd: the no-points pattern misses: $bad"
+        if command -v node >/dev/null 2>&1; then js_match "$bad" || fail "story-prd: the no-points pattern misses in JavaScript: $bad"; fi
+    done
+    ws="$(scaffold "$P3")"
+    [ "$(git -C "$ws" branch --show-current)" = feature/reminders ] || fail "story-prd fixture not on feature/reminders"
+    for p in '### 3.1' '### 3.3' '### 3.4' '1, 3 or 7 days' '15 minutes' '90 days' 'from 18% to 10%' 'At least 60%' '## 4. Out of scope'; do
+        grep -qF -- "$p" "$ws/PRD.md" || fail "story-prd PRD.md lacks: $p"
+    done
+else
+    fail "story-prd case missing"
+fi
+[ "$(find "$SB" -name prompt.md 2>/dev/null | wc -l | tr -d ' ')" -eq 3 ] || fail "expected 3 story cases"
 
 [ "$FAIL" -eq 0 ] && echo "  $CASES cases ok" || exit 1
