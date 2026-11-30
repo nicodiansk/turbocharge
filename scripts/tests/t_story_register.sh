@@ -22,7 +22,7 @@ for p in 'mixes languages' "the templates' bold keywords" 'Outside a project rep
 # Sort the input: requirement, task, new request, context.
 for p in '| Requirement |' '| Task |' '| New request |' '| Context |' 'after the goodbyes' 'never drop it'; do has "$p"; done
 # Nothing invented.
-for p in 'never a made-up number' 'kept exactly' 'No criteria on things nobody asked for' 'not how the user is told'; do has "$p"; done
+for p in 'never a made-up number' 'kept exactly' 'No criteria on things nobody asked for' 'not how the user is told' 'only for a threshold the input asked for'; do has "$p"; done
 # Dependencies, size, open questions, ticket export.
 for p in 'Depends on: Story N' 'Estimate: [team]' 'Looks large: proposed split' 'A team estimate above 5' \
     '## Open Questions' '## Ticket Export' 'needs answer' 'No tracker field' 'quote included'; do has "$p"; done
