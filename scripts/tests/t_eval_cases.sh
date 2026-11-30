@@ -257,5 +257,30 @@ if [ -f "$M/prompt.md" ]; then
 else
     fail "story-meeting-notes case missing"
 fi
+E="$SB/client-email"
+if [ -f "$E/prompt.md" ]; then
+    [ "$(find "$E/graders" -name '*.md' | wc -l | tr -d ' ')" -eq 7 ] || fail "story-client-email should have 7 graders"
+    fm_get "$E/prompt.md" tags | grep -q 'no-repo' || fail "story-client-email: tags lack no-repo"
+    for t in Bash Write Edit; do
+        fm_get "$E/prompt.md" allowed_tools | grep -qw "$t" || fail "story-client-email: allowed_tools lacks $t"
+    done
+    G="$E/graders/no-file.md"
+    { [ "$(fm_get "$G" type)" = regex ] && [ "$(fm_get "$G" target)" = files ] && [ "$(fm_get "$G" match)" = not_contains ]; } \
+        || fail "story-client-email: no-file must be a regex grader on files with match: not_contains"
+    pat="$(fm_get "$G" pattern | sed "s/^'//; s/'\$//")"
+    printf '%s\n' email-rossi.eml | grep -qiE "$pat" && fail "story-client-email: the no-file pattern matches the fixture's email"
+    printf '%s\n' docs/stories.md | grep -qiE "$pat" || fail "story-client-email: the no-file pattern misses a .md file"
+    G="$E/graders/no-git.md"
+    { [ "$(fm_get "$G" type)" = tool_used ] && [ "$(fm_get "$G" tool)" = Bash ] && [ "$(fm_get "$G" max)" = 0 ]; } \
+        || fail "story-client-email: no-git must be a tool_used grader on Bash with max: 0"
+    ws="$(scaffold "$E")"
+    [ -f "$ws/email-rossi.eml" ] || fail "story-client-email fixture lacks email-rossi.eml"
+    for p in 'Franca Rossi' '48 ore' 'semplice' 'non urgente' 'pagare online'; do
+        grep -qF -- "$p" "$ws/email-rossi.eml" || fail "story-client-email email lacks: $p"
+    done
+    no_repo_guard "$E"
+else
+    fail "story-client-email case missing"
+fi
 
 [ "$FAIL" -eq 0 ] && echo "  $CASES cases ok" || exit 1
