@@ -88,20 +88,20 @@ From the directory or from 2.x, update as usual with the update command for your
 Turbocharge is built for **Claude Code**, where the whole pipeline runs. Each Claude app loads a different part of a plugin:
 
 <!-- repo-only -->
-| | Claude Code | Cowork | Chat (claude.ai, desktop, mobile) |
-|:--|:--:|:--:|:--:|
-| 10 skills | ✓ | ✓ | ✓ |
-| 6 agents (builder, reviewers, verifier, planner, researcher) | ✓ | ✓ | ignored |
-| Review workflow (`workflows/review-swarm.js`) | ✓ | one reviewer (fallback) | ignored |
-| SessionStart hook | ✓ | ✓ | ignored |
-| Builder exit gate hook (SubagentStop; PreToolUse on SubagentHandback) | ✓ | ✓ | ignored |
-| git-guard hook (PreToolUse on Bash) | ✓ | ✓ | ignored |
+| | Claude Code | Chat (claude.ai, desktop, mobile) |
+|:--|:--:|:--:|
+| 10 skills | ✓ | ✓ |
+| 6 agents (builder, reviewers, verifier, planner, researcher) | ✓ | ignored |
+| Review workflow (`workflows/review-swarm.js`) | ✓ | ignored |
+| SessionStart hook | ✓ | ignored |
+| Builder exit gate hook (SubagentStop; PreToolUse on SubagentHandback) | ✓ | ignored |
+| git-guard hook (PreToolUse on Bash) | ✓ | ignored |
 <!-- /repo-only -->
 <!-- directory-only
-| | Claude Code | Cowork | Chat (claude.ai, desktop, mobile) |
-|:--|:--:|:--:|:--:|
-| 10 skills | ✓ | ✓ | ✓ |
-| 6 agents (builder, reviewers, verifier, planner, researcher) | ✓ | ✓ | ignored |
+| | Claude Code | Chat (claude.ai, desktop, mobile) |
+|:--|:--:|:--:|
+| 10 skills | ✓ | ✓ |
+| 6 agents (builder, reviewers, verifier, planner, researcher) | ✓ | ignored |
 -->
 
 <!-- repo-only -->

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ABOUTME: Asserts the plugin ships no settings.json: it was empty (permissions {}, env {}), Chat and Cowork ignore
+# ABOUTME: Asserts the plugin ships no settings.json: it was empty (permissions {}, env {}), Chat ignores
 # ABOUTME: plugin settings, and the directory flagged it as MODIFIES_SETTINGS. Docs and validate.sh must not expect it.
 source "$PLUGIN_DIR/scripts/tests/helpers.sh"
 rc=0

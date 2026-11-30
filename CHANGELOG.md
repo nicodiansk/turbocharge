@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.8.1] - 2026-11-30
+
+Cowork no longer exists as a Claude surface, so the README stops listing it. Only Claude Code and Chat remain.
+
+### Changed
+- **README, Where it works:** the table drops its Cowork column, in both the repo copy and the directory copy. Claude Code runs everything; Chat loads only the skills.
+- `t_readme_where_it_works.sh` no longer requires Cowork in that section and fails if it comes back. `t_no_plugin_settings.sh` describes Chat alone. New test `t_changelog_381.sh`.
+- **Directory copy:** its README changes the same way. No skill, agent, hook, script or frontmatter key changed.
+- Repo installs (`turbocharge@turbocharge`) get all of it.
+- The evals weren't rerun for this patch.
+
+### Upgrading
+Nothing to do: only the docs changed.
+
 ## [3.8.0] - 2026-11-18
 
 A guard on risky git commands, a map that knows which commit it describes, a model per build lane, and prompts that give reasons instead of shouting. git-guard refuses bulk staging, skipped git hooks and a recursive delete through a symlink. ATLAS.md records the commit it maps, so staleness comes from `git diff`, not a hash. The plan picks Sonnet or Opus per lane. The prompts state each rule once with its reason, stop pointing at tools a session may not have, and stop assuming an `@` path in a dispatch prompt attaches the file.
