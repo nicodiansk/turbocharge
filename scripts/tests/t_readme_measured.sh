@@ -23,7 +23,8 @@ EOF
     printf '%s\n' "$SECTION" | grep -qxF -- "$row" || { echo "    Measured section lacks the $fam row from $from: $row"; exit 1; }
 done
 [ "$rows" -gt 0 ] || { echo "    no summary has a family row"; exit 1; }
-for p in 'WITH' 'W/OUT' 'Δ' 'Fired' 'scripts/eval.sh' 'never runs in your sessions' 'runs per arm' 'Sample:'; do
+for p in 'WITH' 'W/OUT' 'Δ' 'Fired' 'scripts/eval.sh' 'never runs in your sessions' 'runs per arm' 'Sample:' \
+    '**Story** (3 cases, measured on 3.9.0)' 'no W/OUT arm' 'measured on 3.8.0'; do
     printf '%s\n' "$SECTION" | grep -qF -- "$p" || { echo "    Measured section missing: $p"; exit 1; }
 done
 printf '%s\n' "$SECTION" | grep -qF 'TBD' && { echo "    Measured section still says TBD"; exit 1; }
