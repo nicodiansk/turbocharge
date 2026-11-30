@@ -25,7 +25,7 @@ for p in '| Requirement |' '| Task |' '| New request |' '| Context |' 'after the
 for p in 'never a made-up number' 'kept exactly' 'No criteria on things nobody asked for'; do has "$p"; done
 # Dependencies, size, open questions, ticket export.
 for p in 'Depends on: Story N' 'Estimate: [team]' 'Looks large: proposed split' 'A team estimate above 5' \
-    '## Open Questions' '## Ticket Export' 'needs answer' 'No tracker field'; do has "$p"; done
+    '## Open Questions' '## Ticket Export' 'needs answer' 'No tracker field' 'quote included'; do has "$p"; done
 # Red Flags keep the old rows and add the 3.9.0 ones.
 for p in '## Red Flags' '"As a developer"' 'Team estimate >5' '"Fast means 2 seconds"' \
     '"The request after the goodbyes fits in story 2"' '"English is the standard"' '"The source is obvious"'; do has "$p"; done
