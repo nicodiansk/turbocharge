@@ -30,6 +30,15 @@ case "$CLAUDE_BIN" in
         exit 1 ;;
 esac
 
+# `claude plugin eval` puts each workspace under TMPDIR, and its sandbox denies writes under /tmp (Claude Code
+# 2.1.332): on Linux, with TMPDIR unset or under /tmp, a shell write in a case hits a read-only workspace.
+case "${TMPDIR:-/tmp}" in
+    /tmp|/tmp/*)
+        TMPDIR="${XDG_CACHE_HOME:-$HOME/.cache}/tc-eval-tmp"
+        mkdir -p "$TMPDIR" || { echo "eval.sh: cannot create $TMPDIR" >&2; exit 1; }
+        export TMPDIR ;;
+esac
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LABEL="${TC_EVAL_LABEL:-$(jq -r '.version' "$ROOT/.claude-plugin/plugin.json")}"
 RESULT_DIR="$ROOT/evals/results/$LABEL"

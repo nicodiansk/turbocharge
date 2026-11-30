@@ -174,6 +174,8 @@ scripts/eval.sh <max-cost-usd> [--runs 1]
 - Tests use bash, grep, awk, sed and jq only (no python3: the Windows host has none) and must pass on macOS's BSD tools and bash 3.2 (CI matrix). node only for the review workflow's logic, skipped when missing. `assert_jq` skips silently without jq.
 - A check that reads frontmatter or rule lines (in tests, skills or scripts) strips `\r` first: many user rule files are CRLF, and a naive check reads `---\r` and reports a `paths:` missing that is there. An edit keeps the file's line endings (ruled 2026-11-17 by user)
 
+On Linux the eval sandbox needs `bubblewrap` and `socat` (`apt install bubblewrap socat`), or a case that grants Bash is refused. `eval.sh` moves a `TMPDIR` under `/tmp` to `~/.cache/tc-eval-tmp`: the sandbox denies writes under `/tmp`, where the workspace would otherwise sit (2026-11-30).
+
 On macOS, cases that use git need a wrapper first on `PATH`: the eval sandbox denies `stat` on the real git
 binaries, so bare `git` falls to the broken `/usr/bin/git` stub (dogfood D15). Exec by full path still works:
 

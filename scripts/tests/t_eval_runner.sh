@@ -48,4 +48,21 @@ printf '#!/bin/sh\necho "$@" > "%s/called"\n' "$FAKE" > "$FAKE/pinned-claude"
 chmod +x "$FAKE/pinned-claude"
 PATH="$FAKE:$PATH" TC_EVAL_CLAUDE="$FAKE/pinned-claude" TC_EVAL_LABEL=t bash "$FAKE/root/scripts/eval.sh" 1 >/dev/null 2>&1
 grep -q '^plugin eval ' "$FAKE/called" 2>/dev/null || { echo "    eval.sh should run the claude that TC_EVAL_CLAUDE names"; exit 1; }
+
+# The eval sandbox denies writes under /tmp (Claude Code 2.1.332), and the workspace lives under TMPDIR: a TMPDIR
+# under /tmp moves out of it, any other TMPDIR (macOS's /var/folders/...) is kept.
+printf '#!/bin/sh\necho "$TMPDIR" > "%s/tmpdir"\n' "$FAKE" > "$FAKE/tmp-claude"
+chmod +x "$FAKE/tmp-claude"
+mkdir -p "$FAKE/home"
+for t in /tmp /tmp/x ""; do
+    rm -f "$FAKE/tmpdir"
+    PATH="$FAKE:$PATH" HOME="$FAKE/home" XDG_CACHE_HOME= TMPDIR="$t" TC_EVAL_CLAUDE="$FAKE/tmp-claude" TC_EVAL_LABEL=t \
+        bash "$FAKE/root/scripts/eval.sh" 1 >/dev/null 2>&1
+    got="$(cat "$FAKE/tmpdir" 2>/dev/null)"
+    [ "$got" = "$FAKE/home/.cache/tc-eval-tmp" ] || { echo "    TMPDIR '$t' should move to \$HOME/.cache/tc-eval-tmp, got '$got'"; exit 1; }
+    [ -d "$got" ] || { echo "    eval.sh should create the TMPDIR it sets: $got"; exit 1; }
+done
+rm -f "$FAKE/tmpdir"
+PATH="$FAKE:$PATH" TMPDIR=/var/folders/xy/T TC_EVAL_CLAUDE="$FAKE/tmp-claude" TC_EVAL_LABEL=t bash "$FAKE/root/scripts/eval.sh" 1 >/dev/null 2>&1
+[ "$(cat "$FAKE/tmpdir" 2>/dev/null)" = /var/folders/xy/T ] || { echo "    a TMPDIR outside /tmp should be kept"; exit 1; }
 exit 0
