@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.9.1] - 2026-11-30
+
+The README stops naming Cowork, which no longer exists: Turbocharge runs in Claude Code and in Chat on claude.ai.
+
+### Changed
+- **README, Where it works:** both tables (repo and directory copies) drop the Cowork column; Claude Code and Chat remain.
+- `t_readme_where_it_works.sh` now fails if any shipped file names Cowork. New test `t_changelog_391.sh`.
+
+### Directory copy and repo installs
+- **Directory copy:** gets the README change. It isn't sent to the directory yet: `release` still holds 3.7.0.
+- Repo installs (`turbocharge@turbocharge`) get it.
+- The evals weren't rerun: no skill, agent or hook changed.
+
+### Upgrading
+Nothing to do: only the README changed.
+
 ## [3.9.0] - 2026-11-30
 
 Stories that cite their source. `/turbocharge:story` is also used in claude.ai Chat, on meeting notes, transcripts and client emails, by people who don't write code. Every story now says where it comes from, what the input leaves open becomes `[TBD]` and an open question instead of a guess, story points and invented Success Metrics are gone, and the stories come back in the input's language.
