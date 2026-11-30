@@ -56,7 +56,7 @@ Pasted text with no line numbers: a short quote that finds it.
 - **Role or benefit not stated** → `[TBD]` plus an open question.
 - **Vague word** (fast, simple, intuitive, secure, real time…) → a criterion with a `[TBD]` threshold plus an open question, never a made-up number.
 - **A number the input gives** is kept exactly, with its source.
-- **Error states and edge cases:** the ones the input names. Any other gap that seems to matter is an open question, not a criterion. No criteria on things nobody asked for (columns, notifications, weekends, performance, permissions…).
+- **Error states and edge cases:** the ones the input names. A criterion for one says what happens (refused, not saved), not how the user is told (a message, its wording, a warning), unless the input says. Any other gap that seems to matter is an open question, not a criterion. No criteria on things nobody asked for (columns, notifications, weekends, performance, permissions…).
 
 ## Step 6: Slice by User Value
 
