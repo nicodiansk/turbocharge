@@ -189,7 +189,7 @@ PATH="$HOME/.cache/tc-eval-git:$PATH" scripts/eval.sh <max-cost-usd>
 
 Single-repo as of v2.3.0. No cross-repo sync.
 
-1. Evals are off since 2026-11-06 (the user's ruling: too heavy); run them only when the user asks. Then: `TC_EVAL_LABEL=<version> scripts/eval.sh <cap>` (WSL2, Linux, or macOS with the git wrapper), commit `evals/summary/<version>.md`, and refresh README **Measured** from it. Otherwise the CHANGELOG entry says they weren't rerun and README **Measured** keeps naming the version it measured (3.4.0)
+1. Evals are off since 2026-11-06 (the user's ruling: too heavy); run them only when the user asks. Then: `TC_EVAL_LABEL=<version> scripts/eval.sh <cap>` (WSL2, Linux, or macOS with the git wrapper), commit `evals/summary/<version>.md`, and refresh README **Measured** from it. Otherwise the CHANGELOG entry says they weren't rerun and README **Measured** keeps naming the version it measured (3.4.0). When asked, run only the cases the release touches, `--runs 1 --ablation none -j 3` (ruled 2026-11-30 by user: the full suite is too slow)
 2. Bump `version` in `.claude-plugin/plugin.json` (the only place it lives)
 3. Update `CHANGELOG.md` with the new entry
 4. Commit + push to `nicodiansk/turbocharge`. Users pick it up via `claude plugin update turbocharge@turbocharge`.
