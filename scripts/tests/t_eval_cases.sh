@@ -282,5 +282,19 @@ if [ -f "$E/prompt.md" ]; then
 else
     fail "story-client-email case missing"
 fi
+P3="$SB/prd"
+if [ -f "$P3/prompt.md" ]; then
+    [ "$(find "$P3/graders" -name '*.md' | wc -l | tr -d ' ')" -eq 7 ] || fail "story-prd should have 7 graders"
+    grep -qF 'docs/plans/stories.md' "$P3/prompt.md" || fail "story-prd prompt must name docs/plans/stories.md"
+    [ "$(fm_get "$P3/graders/ticket-export.md" arm)" = with-only ] || fail "story-prd: ticket-export must be arm: with-only"
+    ws="$(scaffold "$P3")"
+    [ "$(git -C "$ws" branch --show-current)" = feature/reminders ] || fail "story-prd fixture not on feature/reminders"
+    for p in '### 3.1' '### 3.3' '### 3.4' '1, 3 or 7 days' '15 minutes' '90 days' 'from 18% to 10%' 'At least 60%' '## 4. Out of scope'; do
+        grep -qF -- "$p" "$ws/PRD.md" || fail "story-prd PRD.md lacks: $p"
+    done
+else
+    fail "story-prd case missing"
+fi
+[ "$(find "$SB" -name prompt.md 2>/dev/null | wc -l | tr -d ' ')" -eq 3 ] || fail "expected 3 story cases"
 
 [ "$FAIL" -eq 0 ] && echo "  $CASES cases ok" || exit 1
