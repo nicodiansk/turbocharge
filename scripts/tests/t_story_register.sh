@@ -18,7 +18,7 @@ for p in 'says where it comes from' 'reads as agreed' '`[TBD]` plus an open ques
 # Where it runs: file mode only inside a git work tree; never git init.
 for p in 'git rev-parse --show-toplevel' 'isn'"'"'t your home directory' 'a dotfiles repository' '**file mode**' '**reply mode**' 'the command fails' 'Never run `git init`'; do has "$p"; done
 # Language follows the input; [TBD] is the one fixed token.
-for p in 'mixes languages' 'Dato/Quando/Allora' 'Domande aperte' 'Export ticket' 'nuova richiesta' '`[TBD]` stays as is'; do has "$p"; done
+for p in 'mixes languages' "the templates' bold keywords" 'Come / Voglio / Così che' 'Dato/Quando/Allora' 'Domande aperte' 'Export ticket' 'nuova richiesta' '`[TBD]` stays as is'; do has "$p"; done
 # Sort the input: requirement, task, new request, context.
 for p in '| Requirement |' '| Task |' '| New request |' '| Context |' 'after the goodbyes' 'never drop it'; do has "$p"; done
 # Nothing invented.

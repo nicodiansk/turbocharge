@@ -26,7 +26,7 @@ Never run `git init`: the user asked for stories, not a repository.
 
 ## Step 2: Language
 
-Write in the language of the requirements source. When the source mixes languages, use the language the user wrote the request in. Given/When/Then and every label follow it. In Italian: Dato/Quando/Allora, Fonte (Source), Dipende da (Depends on), Domande aperte (Open questions), Attività (non storie) (Tasks), Export ticket (Ticket export), nuova richiesta (new request), Stima (Estimate). `[TBD]` stays as is in every language.
+Write in the language of the requirements source. When the source mixes languages, use the language the user wrote the request in. Every label follows it, and so do the templates' bold keywords and headings below: an Italian story says Come / Voglio / Così che and Dato / Quando / Allora, never **As a** or **Given**. The Italian labels: Dato/Quando/Allora, Fonte (Source), Dipende da (Depends on), Domande aperte (Open questions), Attività (non storie) (Tasks), Export ticket (Ticket export), nuova richiesta (new request), Stima (Estimate). `[TBD]` stays as is in every language.
 
 ## Step 3: Read and Sort the Input
 
